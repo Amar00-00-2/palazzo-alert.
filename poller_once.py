@@ -29,8 +29,14 @@ def notify(msg):
 
 def open_page(page):
     captured.clear()
-    page.goto(PAGE, wait_until="networkidle")
-    page.wait_for_timeout(3000)
+    resp = page.goto(PAGE, wait_until="domcontentloaded", timeout=60000)
+    print("page status:", resp.status if resp else None, flush=True)
+    for _ in range(20):
+        if "x-guest-token" in captured:
+            break
+        page.wait_for_timeout(1000)
+    print("title:", page.title(), flush=True)
+    print("body start:", page.inner_text("body")[:200].replace("\n", " "), flush=True)
     if "x-guest-token" not in captured:
         raise RuntimeError("no guest token captured")
 
